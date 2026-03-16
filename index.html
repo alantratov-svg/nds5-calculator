@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Калькулятор НДС 5%</title>
+
+<style>
+
+body{
+font-family: Arial;
+background:#f4f6f8;
+padding:40px;
+}
+
+.container{
+max-width:700px;
+background:white;
+padding:30px;
+border-radius:10px;
+box-shadow:0 5px 20px rgba(0,0,0,0.1);
+}
+
+h1{
+margin-bottom:20px;
+}
+
+input{
+width:100%;
+padding:12px;
+font-size:18px;
+margin-bottom:15px;
+}
+
+button{
+padding:12px 20px;
+margin-right:10px;
+font-size:16px;
+cursor:pointer;
+}
+
+.result{
+margin-top:25px;
+padding:15px;
+background:#f0f3f6;
+border-radius:8px;
+font-size:18px;
+line-height:1.6;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Калькулятор НДС 5%</h1>
+
+<input id="sum" placeholder="Введите сумму (например 135000)">
+
+<button onclick="addVAT()">Начислить НДС 5%</button>
+<button onclick="extractVAT()">Выделить НДС</button>
+
+<div class="result" id="result"></div>
+
+</div>
+
+<script>
+
+function formatMoney(num){
+return num.toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2})
+}
+
+function numberToWords(n){
+
+const ones=["","один","два","три","четыре","пять","шесть","семь","восемь","девять"]
+const onesFemale=["","одна","две","три","четыре","пять","шесть","семь","восемь","девять"]
+
+const teens=["десять","одиннадцать","двенадцать","тринадцать","четырнадцать","пятнадцать","шестнадцать","семнадцать","восемнадцать","девятнадцать"]
+
+const tens=["","десять","двадцать","тридцать","сорок","пятьдесят","шестьдесят","семьдесят","восемьдесят","девяносто"]
+
+const hundreds=["","сто","двести","триста","четыреста","пятьсот","шестьсот","семьсот","восемьсот","девятьсот"]
+
+function threeDigits(num, female=false){
+
+let words=""
+
+words+=hundreds[Math.floor(num/100)]+" "
+
+num%=100
+
+if(num>=10 && num<20){
+words+=teens[num-10]+" "
+return words
+}
+
+words+=tens[Math.floor(num/10)]+" "
+
+num%=10
+
+if(female)
+words+=onesFemale[num]+" "
+else
+words+=ones[num]+" "
+
+return words
+}
+
+let rub=Math.floor(n)
+let kop=Math.round((n-rub)*100)
+
+let thousands=Math.floor(rub/1000)
+let rest=rub%1000
+
+let result=""
+
+if(thousands>0){
+
+result+=threeDigits(thousands,true)
+
+if(thousands%10==1 && thousands%100!=11)
+result+="тысяча "
+else if([2,3,4].includes(thousands%10) && ![12,13,14].includes(thousands%100))
+result+="тысячи "
+else
+result+="тысяч "
+}
+
+result+=threeDigits(rest)
+
+result=result.trim()
+
+result=result.charAt(0).toUpperCase()+result.slice(1)
+
+return result+" рублей "+kop.toString().padStart(2,"0")+" копеек"
+
+}
+
+function addVAT(){
+
+let value=parseFloat(document.getElementById("sum").value)
+
+if(!value)return
+
+let vat=value*0.05
+let total=value+vat
+
+vat=Math.round(vat*100)/100
+total=Math.round(total*100)/100
+
+let result=
+formatMoney(total)+" ("+numberToWords(total)+"), в т.ч. НДС 5% – "+
+formatMoney(vat)+" ("+numberToWords(vat)+")"
+
+document.getElementById("result").innerText=result
+
+}
+
+function extractVAT(){
+
+let total=parseFloat(document.getElementById("sum").value)
+
+if(!total)return
+
+let vat=total*5/105
+vat=Math.round(vat*100)/100
+
+let result=
+formatMoney(total)+" ("+numberToWords(total)+"), в т.ч. НДС 5% – "+
+formatMoney(vat)+" ("+numberToWords(vat)+")"
+
+document.getElementById("result").innerText=result
+
+}
+
+</script>
+
+</body>
+</html>
